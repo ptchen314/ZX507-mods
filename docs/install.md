@@ -13,6 +13,11 @@ Walkman Manager on 2026-10-21 right after going back to stock with it; the debug
 daily use before that. The first-run setup below is in the kit since 2026-10-22; it ran on that
 unit as an app, and not yet as the first boot of a clean install.
 
+Status 2026-11-30 (ZX507-mods): the same unit runs a build with the USB DAC, the Bluetooth
+receiver (with LDAC), Auto DSEE and ZX507 Home, flashed from Windows with
+`scripts/flash-install.ps1 -KeepData` and checked over adb. The checklists it was tested with
+are [`test-2026-11-28.md`](test-2026-11-28.md) and [`test-2026-11-29.md`](test-2026-11-29.md).
+
 ## What you need
 
 - An NW-ZX507 on firmware 4.06.00. Built and tested with series `0000` (international). Other
@@ -113,7 +118,9 @@ On Windows, `scripts/flash-install.ps1` does steps 2 to 8 for an install set. Co
 set's folder, or give it `-Set <folder>`. It checks the files against `install.json`, finds
 the Walkman and shows the plan, and it asks you to type ERASE first. It unlocks only with
 `-Unlock`, and `-CheckOnly` changes nothing:
-`powershell -ExecutionPolicy Bypass -File flash.ps1 -CheckOnly`.
+`powershell -ExecutionPolicy Bypass -File flash.ps1 -CheckOnly`. To move an unlocked unit
+from one build of this kit to the next, `-KeepData` flashes the images without erasing
+userdata (it asks you to type FLASH instead).
 
 Use fastboot from platform-tools **r35.0.2** (`platform-tools_r35.0.2-win.zip` from
 `dl.google.com/android/repository/`, sha256 `2975a3ea…0bb9`, unpacked as
@@ -143,39 +150,60 @@ admin rights. By hand:
 
 A later boot takes about 80 seconds to the home screen; the first one after `-w` takes longer
 (not timed for this build). The first boot sets the defaults once: the black and gold theme,
-SystemUI at 0.75 scale and five Quick Settings tiles (`gsi-init/`), and microG's runtime
-permissions (Android grants default permissions only then). Then it asks, where AOSP's
+SystemUI at 0.75 scale, the Quick Settings tiles (five, then ZX507 Modes' USB DAC, BT receiver
+and Low gain; `gsi-init/`), and microG's runtime permissions (Android grants default
+permissions only then). Then it asks, where AOSP's
 Provision went straight to an English home screen on GMT (`apps/setup`): the language; the
 time zone, the language's country first (a Wi-Fi-only unit has nothing to detect one from);
 Wi-Fi, through Settings' own network picker; and USB debugging, off unless you turn it on. The
-home screen then has W.music and Sound adjustment in the dock and nothing else, from the same
-app as Launcher3's partner layout. If the unit loops instead, the
+home screen is then ZX507 Home (below). Launcher3 stays installed: Recents opens its overview,
+and Settings, Apps, Default apps, Home app switches back to it, where W.music and Sound
+adjustment are in the dock (Launcher3's partner layout). If the unit loops instead, the
 bootloader falls back to stock on slot a, which finds Android 13's keys in userdata and asks
 for a factory reset; after that, slot a runs stock again.
 
-## USB DAC, Bluetooth receiver and Low gain
+## The modes and ZX507 Home
 
-All three are Quick Settings tiles from ZX507 Modes, off after every install. Edit the tiles
-to add them; they are not among the five defaults.
+All of these come from the ZX507 Modes app (`apps/modes`). The modes are off after every
+install. USB DAC, BT receiver and Low gain are among the default Quick Settings tiles; add
+Auto DSEE from the tile editor (pencil icon). Turning USB DAC or the receiver on opens its
+full-screen page; a long press on the tile opens it again.
 
 - **USB DAC**: the computer sees "ZX500 USB-DAC", a stereo UAC2 sound card at 44.1 to
   384 kHz, 24-bit. The Walkman plays it out of the output a plug is in (4.4 mm balanced
   first, then 3.5 mm). The Walkman's own volume keys set the level, which starts where the
   Walkman was; the computer's volume slider has no effect (the computer sends full scale),
-  its mute does. Turn the Walkman down before you start. adb and MTP are gone
+  its mute does. Turn the Walkman down before you start. W.music pauses when the mode
+  starts. adb and MTP are gone
   while it is on, and come back when the tile goes off. A bridge that dies turns the mode off.
   Needs the kernel with patch 0005.
 - **Bluetooth receiver**: a phone streams to the Walkman (A2DP sink, AVRCP controller; SBC
   and AAC, and LDAC only in an image built with `LDAC_DECODER=`, see
   [`ldac-receiver.md`](ldac-receiver.md)), which plays it out of its own outputs. The tile restarts Bluetooth, which
   forgets nothing paired. While it is on, the Walkman cannot send to Bluetooth headphones.
-  Pair from Settings → Connected devices → Pair new device; phones list it as an audio
-  device.
+  While the receiver page waits for a phone, the Walkman is visible to phones ("手機可搜尋到"
+  / "Visible to phones"): pair from the phone's Bluetooth settings. Once a phone is
+  connected, the page shows it, the codec (with LDAC, the rate and bitrate) and the track,
+  and the Walkman's side keys control the phone's playback.
+- **Auto DSEE**: from the next boot, every app at 44.1 or 48 kHz goes through DSEE Ultimate
+  (the vendor's 48 kHz mixer, Sony's HAL told to run DSEE on it), and integer stereo PCM
+  above 48 kHz goes to the direct output at its own rate, where DSEE skips it. Other PCM
+  (the receiver's float, for one) stays on the mixer. The tile offers a restart, since the
+  mixer is chosen at boot; a long press opens Sony's Sound adjustment. Turn the Walkman down
+  before the first try.
 - **Low gain**: Walkman One's low-gain volume curve, quieter at every step, for sensitive
   earphones. Only in an image built with `LOW_GAIN_TABLES=`; otherwise the tile reads "Not
   in this build". With Sony's sound effects on, Sony's curve stays, and with the EU volume
   limit on, Sony's EU tables stay. Turning it off first turns the volume down, by up to 65
   steps, because Sony's curve is louder at the same step. See [`low-gain.md`](low-gain.md).
+
+**ZX507 Home** is the default home screen, a light one in the look of W.music's library: the
+volume, a search box over the apps, two columns of W.music, USB DAC, BT receiver, Sound
+adjustment, Apps and Settings (a mode that is on is drawn gold), the apps you pin (long press
+one in Apps), and W.music's mini player for whatever plays. Its icons for music, search,
+play/pause and the missing cover are read from the installed W.music while it runs; none of
+them is in this repository. It draws far fewer slow frames than Launcher3 on this GPU
+(devlog 2026-11-29).
 
 ## Back to stock
 
@@ -203,14 +231,18 @@ from Walkman Manager: Sony's 4.06.00 came back on slot b with its stock kernel a
 - microG's device registration and Cloud Messaging are off by default, so push messages do
   not arrive until you turn them on in microG settings.
 - Transient frames while the screen rotates.
+- Tested on one unit (2026-11-29/30): the USB DAC from a Windows computer, the Bluetooth
+  receiver from two Android phones (LDAC included, and pairing from the receiver page),
+  Auto DSEE, and ZX507 Home.
 - Untested on the unit: Bluetooth audio to a paired headset (A2DP/LDAC; W.music's codec
-  check, which threw on Android 13, is patched), battery life against stock, and the USB DAC
-  and Bluetooth receiver modes (2026-11-28). The LDAC receiver's decoder has run on the unit
-  under stock, not yet on Android 13.
+  check, which threw on Android 13, is patched), battery life against stock, and the Low
+  gain switch.
+- W.music logged a crash once on resume (`BackgroundServiceStartNotAllowedException`), and
+  ActivityManager logs "Unbind failed" every few seconds; neither has shown a symptom yet.
 - WM1ZM2 tuning is not ported: its firmware cannot be decrypted without a WM1ZM2's own key.
   The WM1A/WM1Z's (Linux-era) codec tables are already the ZX507's for normal playback.
   See [`wm1zm2-port.md`](wm1zm2-port.md). Walkman One's low-gain curve is the Low gain
-  switch, untested on the unit.
+  switch.
 
 ## Supported
 
