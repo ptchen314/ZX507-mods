@@ -31,6 +31,10 @@ unit as an app, and not yet as the first boot of a clean install.
   (`scripts/build-prebuilt.sh` builds the same bytes from source). `KIT_FROM_SOURCE=1` has the
   steps build them instead, with the NDK r27c (`NDK=`) and the SDK's build-tools 35.0.0 and
   android-35 platform (`ANDROID_SDK=`).
+- For now, also those two from the SDK (`ANDROID_SDK=`), plus `gcc-aarch64-linux-gnu` and
+  `libc6-dev-arm64-cross`. The USB DAC bridge and the ZX507 Modes app
+  (`scripts/modes-gsi.sh`) are not in a prebuilt release yet, so that step builds them. It
+  downloads tinyalsa at a pinned commit for the bridge.
 - The kernel `Image` from this repository's releases (with its source beside it), or for
   building it yourself an x86_64 Linux host that can compile for ~20 minutes
   (`kernel/build.sh`).
@@ -53,12 +57,13 @@ unit as an app, and not yet as the first boot of a clean install.
 
 The stock 4.14 kernel lacks the binder feature Android 13's keystore needs, so a GSI does not
 get past first boot on it. `kernel/patches/` adds it (0001), the Himax touch firmware wait
-(0003) and exFAT for SD cards (0004).
+(0003), exFAT for SD cards (0004) and the USB DAC's UAC2 gadget (0005, from
+remove/ZX500-USB-DAC: 44.1 to 384 kHz, host volume and mute, the rate the host plays at).
 
-The release `kernel-4.14.78-zx507-1` has it built: `Image-zx507-4.14.78-1` (sha256
+The release `kernel-4.14.78-zx507-1` has 0001 to 0004 built: `Image-zx507-4.14.78-1` (sha256
 `19c3af6fc902f74a47b73b7320821ba189021362d080e07dbe1e965b12afb336`), with its complete source,
-`.config` and `SHA256SUMS` beside it. Download it and go on with step 3 below. To build the
-same kernel yourself:
+`.config` and `SHA256SUMS` beside it. With it, everything works but the USB DAC, whose tile
+then fails and puts USB back. For the USB DAC, build the kernel yourself:
 
 1. Sony's GPL source for this player:
    `https://prodgpl.blob.core.windows.net/download/Audio/20211022/gpl_source.tgz`
@@ -67,6 +72,11 @@ same kernel yourself:
    release string, so the vendor's three modules (`/lib/modules/{wlan,cxd3778gf_dnc_core,icx_nvp_emmc}.ko`
    in `vendor.img`) still load. Check them against the build with
    `kernel/check-modversions.py <out>/Module.symvers 4.14.78-g69dd21e <module.ko>...`.
+   The script stops if `Image` comes out larger than stock's 28,940,800 bytes. That keeps the
+   boot image laid out as Sony's, rather than trying a larger kernel untested. To make room
+   for UAC2 it leaves out the legacy `g_audio` gadget and the SuperSpeed loopback test function
+   (`USB_CONFIGFS_F_LB_SS`). The result is exactly stock's size, with every vendor module's
+   symbol CRCs unchanged.
 3. `kernel/repack-boot.py <dir>/boot.img <out>/Image boot-zx507.img` puts that kernel into
    your stock boot image; ramdisk, command line and the partition tail stay as they were.
 
@@ -86,11 +96,36 @@ same kernel yourself:
    your own desk.
 3. `python3 -I scripts/image-manifest.py system-zx507.img` lists every file with its hash,
    mode, owner and SELinux label, for comparing two builds.
+4. Optional, each for your own unit only, since the image then holds what you gave it:
+   - `LDAC_DECODER=<libldacBTBC.so>` adds LDAC to the Bluetooth receiver with Sony's decoder
+     from a NW-ZX300 or NW-WM1 firmware you have ([`ldac-receiver.md`](ldac-receiver.md)).
+   - `LOW_GAIN_TABLES=<dir>` adds the Low gain switch from Walkman One's ZX300 `gain_l` tables
+     ([`low-gain.md`](low-gain.md)).
+
+   `make-install.sh` takes both too.
 
 ## 4. Install
 
 The unit boots slot **b**. Never run `fastboot flashing lock` on a unit with anything but
 Sony's own images on it.
+
+On Windows, `scripts/flash-install.ps1` does steps 2 to 8 for an install set. Copy it into the
+set's folder, or give it `-Set <folder>`. It checks the files against `install.json`, finds
+the Walkman and shows the plan, and it asks you to type ERASE first. It unlocks only with
+`-Unlock`, and `-CheckOnly` changes nothing:
+`powershell -ExecutionPolicy Bypass -File flash.ps1 -CheckOnly`.
+
+Use fastboot from platform-tools **r35.0.2** (`platform-tools_r35.0.2-win.zip` from
+`dl.google.com/android/repository/`, sha256 `2975a3ea…0bb9`, unpacked as
+`tools/platform-tools-windows-r35.0.2/`; the script looks there first). The 37.0.3 fastboot
+flashes vbmeta_b and boot_b, then fails on system_b. It first reads a "super" partition with
+`fetch`, which the Walkman's U-Boot does not have (`remote: 'unknown command'`), and then
+crashes with `std::bad_alloc`. The script refuses a fastboot.exe with that check.
+
+If the Walkman shows the SONY logo but `fastboot devices` is empty, the PC has a WinUSB driver
+for the bootloader (U-Boot's "USB download gadget", VID 0525 PID A4A5) without Android's
+interface GUID, as Zadig installs it. `scripts/fastboot-driver.ps1` adds the GUID once, with
+admin rights. By hand:
 
 1. Stock, Settings → Developer options → **OEM unlocking** on.
 2. `adb reboot bootloader`
@@ -118,6 +153,30 @@ app as Launcher3's partner layout. If the unit loops instead, the
 bootloader falls back to stock on slot a, which finds Android 13's keys in userdata and asks
 for a factory reset; after that, slot a runs stock again.
 
+## USB DAC, Bluetooth receiver and Low gain
+
+All three are Quick Settings tiles from ZX507 Modes, off after every install. Edit the tiles
+to add them; they are not among the five defaults.
+
+- **USB DAC**: the computer sees "ZX500 USB-DAC", a stereo UAC2 sound card at 44.1 to
+  384 kHz, 24-bit. The Walkman plays it out of the output a plug is in (4.4 mm balanced
+  first, then 3.5 mm). The Walkman's own volume keys set the level, which starts where the
+  Walkman was; the computer's volume slider has no effect (the computer sends full scale),
+  its mute does. Turn the Walkman down before you start. adb and MTP are gone
+  while it is on, and come back when the tile goes off. A bridge that dies turns the mode off.
+  Needs the kernel with patch 0005.
+- **Bluetooth receiver**: a phone streams to the Walkman (A2DP sink, AVRCP controller; SBC
+  and AAC, and LDAC only in an image built with `LDAC_DECODER=`, see
+  [`ldac-receiver.md`](ldac-receiver.md)), which plays it out of its own outputs. The tile restarts Bluetooth, which
+  forgets nothing paired. While it is on, the Walkman cannot send to Bluetooth headphones.
+  Pair from Settings → Connected devices → Pair new device; phones list it as an audio
+  device.
+- **Low gain**: Walkman One's low-gain volume curve, quieter at every step, for sensitive
+  earphones. Only in an image built with `LOW_GAIN_TABLES=`; otherwise the tile reads "Not
+  in this build". With Sony's sound effects on, Sony's curve stays, and with the EU volume
+  limit on, Sony's EU tables stay. Turning it off first turns the volume down, by up to 65
+  steps, because Sony's curve is louder at the same step. See [`low-gain.md`](low-gain.md).
+
 ## Back to stock
 
 `scripts/make-restore.sh <file.UPG> <icx_nvp.cfg> <stock-dir> <out-dir>` puts the four stock
@@ -144,7 +203,14 @@ from Walkman Manager: Sony's 4.06.00 came back on slot b with its stock kernel a
 - microG's device registration and Cloud Messaging are off by default, so push messages do
   not arrive until you turn them on in microG settings.
 - Transient frames while the screen rotates.
-- Untested: Bluetooth audio to a paired headset (A2DP/LDAC), battery life against stock.
+- Untested on the unit: Bluetooth audio to a paired headset (A2DP/LDAC; W.music's codec
+  check, which threw on Android 13, is patched), battery life against stock, and the USB DAC
+  and Bluetooth receiver modes (2026-11-28). The LDAC receiver's decoder has run on the unit
+  under stock, not yet on Android 13.
+- WM1ZM2 tuning is not ported: its firmware cannot be decrypted without a WM1ZM2's own key.
+  The WM1A/WM1Z's (Linux-era) codec tables are already the ZX507's for normal playback.
+  See [`wm1zm2-port.md`](wm1zm2-port.md). Walkman One's low-gain curve is the Low gain
+  switch, untested on the unit.
 
 ## Supported
 

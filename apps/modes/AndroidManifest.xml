@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Four quick-settings tiles for the ZX507's modes on the Android 13 GSI:
+
+  - USB DAC: sets sys.zx507.usbdac, which gsi-init/zx507-usbdac.rc turns into the UAC2
+    gadget and uac2bridge (usbdac/). Not persistent.
+  - Bluetooth receiver: sets persist.sys.zx507.bt_receiver, which
+    gsi-init/zx507-btreceiver.rc turns into the A2DP sink and AVRCP controller profiles in
+    place of A2DP source and AVRCP target. Bluetooth is restarted for it to take effect.
+  - Low gain: sets persist.sys.zx507.tuning.lowgain, which gsi-init/zx507-lowgain.rc turns
+    into Walkman One's low-gain volume tables (tuning/). Before switching it off, the tile
+    turns the volume down through VolumeCtrlPanelApp's MasterVolumeService. Unavailable in
+    an image built without LOW_GAIN_TABLES=.
+  - Auto DSEE: sets persist.sys.zx507.highres_mixer=false. From the next boot
+    gsi-init/zx507-audio.rc gives every app DSEE Ultimate at 44.1/48 kHz (the vendor's
+    48 kHz mixer, Sony's HAL told to run DSEE on it), and sends PCM above 48 kHz to the
+    direct port at its own rate, where DSEE skips it (DseeTile). It offers a restart; a
+    long press opens Sony's Sound adjustment.
+
+  The properties are system_prop, which only system_app may set, hence the system uid
+  (platform-signed). The same uid lets it turn Bluetooth off and on, which Android 13
+  refuses to other apps. Add the tiles from the quick-settings editor (pencil icon).
+
+  Turning USB DAC or the receiver on from its tile opens that mode's full-screen page
+  (UsbDacActivity, BtReceiverActivity); a long press on the tile opens it again (TilePrefs).
+  The page closes when the mode is off, and its button ends the mode.
+
+  ZX507 Home (HomeActivity) is a light home screen in the look of W.music's library (its
+  sizes and colours, and its icons read from the installed W.music): W.music, USB DAC, the
+  receiver, Sound adjustment, the apps, Settings and pinned apps, and W.music's mini player.
+  It is the default home (HomeDefault, once); Launcher3 stays as
+  the Recents screen and the other choice in Settings, Apps, Default apps, Home app.
+
+  At boot (BootReceiver) the app makes the wired headphone output the preferred device for
+  media (AudioRoute), so a screen viewer over adb that records the remote submix (scrcpy by
+  default) no longer takes the sound away from the Walkman.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dev.walkman.zx507.modes"
+    android:sharedUserId="android.uid.system"
+    android:versionCode="1"
+    android:versionName="1">
+
+    <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="33" />
+
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_PRIVILEGED" />
+    <!-- getScanMode and setScanMode: the receiver page is discoverable while it waits. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_ROUTING" />
+    <!-- The home's now-playing bar reads every app's media session. -->
+    <uses-permission android:name="android.permission.MEDIA_CONTENT_CONTROL" />
+    <!-- HomeDefault: ZX507 Home becomes the home app once. -->
+    <uses-permission android:name="android.permission.MANAGE_ROLE_HOLDERS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REBOOT" />
+
+    <queries>
+        <package android:name="com.sony.walkman.volumectrlpanel" />
+        <package android:name="com.sony.walkman.soundeffectapp" />
+        <package android:name="com.android.bluetooth" />
+        <package android:name="com.sony.walkman.highresmediaplayer" />
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:label="@string/app_name"
+        android:allowBackup="false"
+        android:hasCode="true">
+        <activity
+            android:name=".HomeActivity"
+            android:exported="true"
+            android:label="@string/home_label"
+            android:launchMode="singleTask"
+            android:clearTaskOnLaunch="true"
+            android:stateNotNeeded="true"
+            android:resumeWhilePausing="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize|stateAlwaysHidden"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+            <!-- Above Launcher3's 0 (a privileged app's priority counts), so a new install
+                 starts with this home; HomeDefault switches an updated unit once. -->
+            <intent-filter android:priority="1">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".UsbDacActivity"
+            android:exported="false"
+            android:label="@string/usbdac_label"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <activity
+            android:name=".BtReceiverActivity"
+            android:exported="false"
+            android:label="@string/btreceiver_label"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <activity
+            android:name=".TilePrefs"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
+        </activity>
+        <service
+            android:name=".UsbDacTile"
+            android:exported="true"
+            android:label="@string/usbdac_label"
+            android:icon="@drawable/ic_usbdac"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".BtReceiverTile"
+            android:exported="true"
+            android:label="@string/btreceiver_label"
+            android:icon="@drawable/ic_btreceiver"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".LowGainTile"
+            android:exported="true"
+            android:label="@string/lowgain_label"
+            android:icon="@drawable/ic_lowgain"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".DseeTile"
+            android:exported="true"
+            android:label="@string/dsee_label"
+            android:icon="@drawable/ic_dsee"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

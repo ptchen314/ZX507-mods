@@ -83,8 +83,10 @@ W.music and IzmAudioManager:
   Android 9 and return `List` on A13. `BluetoothControl` walks the result with
   `Array.getLength`, outside any `IllegalArgumentException` handler. So the first
   LDAC check with a Bluetooth headphone connected would throw out of the playback
-  service. That needs a bytecode patch, converting the List, in the user's local
-  copy.
+  service. `scripts/WmusicCodecFix.java` (run by `wmusic-audio.sh`) patches the
+  owner's copy: right after each of the two `Method.invoke` results it calls an
+  added `ZxCodecList.toArray(Object)`, which turns a `List` into an array and
+  passes anything else through.
 
 ## What Settings and SystemUI carried
 

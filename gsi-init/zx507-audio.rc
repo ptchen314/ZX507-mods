@@ -6,3 +6,18 @@
 # starts audioserver.
 on early-boot && property:persist.sys.zx507.highres_mixer=true
     mount none /vendor/etc/audio_policy_configuration_highres.xml /vendor/etc/audio_policy_configuration.xml bind
+
+# Auto DSEE (ZX507 Modes' tile sets highres_mixer=false), the source rate decides:
+# - 44.1/48 kHz: the vendor's own 48 kHz mixer, and Sony's HAL told to run DSEE Ultimate on
+#   it. The HAL enables DSEE on its StdRes (mixer) chain only when mixerthread.res reads
+#   "std" as it starts (the vendor's default; a unit carried over from stock may hold
+#   "high"), and its DSEE filter takes 44.1/48 kHz input only.
+# - Above 48 kHz, 16/32-bit integer stereo: a policy manager that opens a direct output for
+#   it rather than only above 192 kHz (scripts/compat-gsi.sh), so the track plays at its
+#   own rate on the vendor's direct port (the HighRes chain, W.music's), where DSEE skips
+#   it. Float (the Bluetooth receiver's) and other PCM stay on the mixer: the HAL takes
+#   only integer stereo there.
+# Before class hal and class core start the HAL and audioserver.
+on early-boot && property:persist.sys.zx507.highres_mixer=false
+    setprop persist.vendor.audio.mixerthread.res std
+    mount none /system/lib64/zx507/libaudiopolicymanagerdefault.so /system/lib64/libaudiopolicymanagerdefault.so bind

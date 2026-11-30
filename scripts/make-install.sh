@@ -18,9 +18,11 @@
 #
 # Usage: [RELEASE=1 [KEEP_SU=1]] [ADB_KEY=<adbkey.pub>] [ANDROID_SDK_LICENSE=accepted] \
 #        [KIT_FROM_SOURCE=1 [NDK=<dir>] [ANDROID_SDK=<dir>]] \
+#        [LDAC_DECODER=<so>] [LOW_GAIN_TABLES=<dir>] \
 #            scripts/make-install.sh <file.UPG> <icx_nvp.cfg> <gsi.img|gsi.img.xz> \
 #            <kernel-Image> <stock-dir> <out-dir>
-# ANDROID_SDK_LICENSE and KIT_FROM_SOURCE as in scripts/fetch-tools.sh.
+# ANDROID_SDK_LICENSE and KIT_FROM_SOURCE as in scripts/fetch-tools.sh, LDAC_DECODER and
+# LOW_GAIN_TABLES as in scripts/build-image.sh (an image with either is for your own unit).
 
 set -euo pipefail
 # Glob and sort order decide entry order in generated XML and APKs; one locale, same bytes.
@@ -58,6 +60,16 @@ if [ -n "${KIT_FROM_SOURCE:-}" ]; then
 		"$ANDROID_SDK/build-tools/35.0.0/d8" "$ANDROID_SDK/platforms/android-35/android.jar"; do
 		[ -e "$need" ] || { echo "missing $need (NDK r27c as NDK=, SDK build-tools 35.0.0 and android-35 as ANDROID_SDK=)" >&2; exit 1; }
 	done
+fi
+# The LDAC step builds its two programs from source (ldac/build.sh), always with the NDK.
+if [ -n "${LDAC_DECODER:-}" ]; then
+	[ -f "$LDAC_DECODER" ] || { echo "no $LDAC_DECODER (LDAC_DECODER=)" >&2; exit 1; }
+	[ -x "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" ] ||
+		{ echo "LDAC_DECODER needs the NDK r27c: none at $NDK (set NDK=)" >&2; exit 1; }
+fi
+if [ -n "${LOW_GAIN_TABLES:-}" ]; then
+	[ -f "$LOW_GAIN_TABLES/ov_127x.tbl" ] ||
+		{ echo "no ov_127x.tbl in $LOW_GAIN_TABLES (LOW_GAIN_TABLES=)" >&2; exit 1; }
 fi
 "$ROOT/scripts/fetch-tools.sh" --tools-only
 

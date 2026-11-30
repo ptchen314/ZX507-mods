@@ -34,6 +34,28 @@
 # - gsi-init/zx507-audio.rc, gated on persist.sys.zx507.highres_mixer=true:
 #   binds the vendor's audio_policy_configuration_highres.xml over the
 #   default one, so the mixer runs at 44.1-192 kHz like stock did.
+#   With highres_mixer=false (ZX507 Modes' DSEE tile) it instead keeps the
+#   vendor's 48 kHz mixer, sets Sony's mixerthread.res=std so the HAL runs
+#   DSEE Ultimate on it, and binds /system/lib64/zx507/
+#   libaudiopolicymanagerdefault.so over the GSI's. That copy differs in nine
+#   instructions of AudioPolicyManager::openDirectOutput (sha256 of the
+#   ci-20230905 library checked): linear PCM without the DIRECT flag tries a
+#   direct output when it is 16- or 32-bit integer stereo above 48 kHz, and
+#   otherwise goes to the mixer (stock: tries one only above 192 kHz or
+#   above two channels). A hi-res track then plays at its own rate on the
+#   vendor's direct port, the HAL's HighRes chain, where DSEE skips anything
+#   above 48 kHz; at 44.1/48 kHz it stays on the mixer and gets DSEE. The
+#   format test is needed because the policy matches any PCM wider than 16
+#   bits against the port's PCM_32_BIT profile (audio_formats_match), while
+#   the HAL's CheckTrackParam takes only integer stereo and still opens the
+#   stream: the Bluetooth receiver's 96 kHz float went there, silent
+#   (2026-11-30). When the direct port is taken (one stream at a time),
+#   AOSP's own fallback puts the track on the mixer. For that bind,
+#   plat_sepolicy.cil gains
+#   (allow init system_lib_file (file (getattr mounton))), the shape of
+#   TrebleDroid's own rule for the policy XML (vendor_configs_file); the
+#   platform's neverallow on mounting over system files exempts init. The
+#   policy is compiled at boot (the vendor's precompiled one is Android 9's).
 # - gsi-init/zx507-gps.rc + zx507-gps-guard.sh: if Sony's gps_fw_update.sh
 #   still waits for the GPS chip's version answer after 30 s, stop it and
 #   clear gps_ctl busy. Otherwise system_server waits on the GNSS HAL and
@@ -88,6 +110,13 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SF=/system/bin/surfaceflinger
 SF_SHA256=057f363305e79eac0ac0b9693de51bceddf8b0381bc56972ee6ef28fb012851d
 SF_HAS_ROUNDED_CORNERS=0x10993c
+APM=/system/lib64/libaudiopolicymanagerdefault.so
+APM_SHA256=90cd484d9768f15230bce86a199f8ff3ea96bf4d94df945c0423877903b16b88
+APM_PCM_CHECK=0x5f6e8
+APM48=/system/lib64/zx507/libaudiopolicymanagerdefault.so
+PART_BYTES=3145728000 # system_b
+CIL=/system/etc/selinux/plat_sepolicy.cil
+CIL_RULE='(allow init system_lib_file (file (getattr mounton)))'
 WX=/system/system_ext/etc/permissions/androidx.window.extensions.xml
 WX_SHA256=e649efa502e3b67e894c5aded59b1b2de4dad4e1303f0d3e7fae29fe4a43b9ac
 
@@ -95,6 +124,8 @@ cp --reflink=auto "$IN" "$OUT"
 printf '%s\0' u:object_r:system_file:s0 >"$WORK/ctx-system"
 printf '%s\0' u:object_r:surfaceflinger_exec:s0 >"$WORK/ctx-sf"
 printf '%s\0' u:object_r:phhsu_exec:s0 >"$WORK/ctx-phhsu"
+printf '%s\0' u:object_r:system_lib_file:s0 >"$WORK/ctx-lib"
+printf '%s\0' u:object_r:sepolicy_file:s0 >"$WORK/ctx-sepolicy"
 
 debugfs -R "dump $SF $WORK/surfaceflinger" "$OUT" 2>/dev/null
 echo "$SF_SHA256  $WORK/surfaceflinger" | sha256sum -c --quiet -
@@ -107,6 +138,47 @@ assert b[off:off + 8] == bytes.fromhex("ff0301d1fd7b02a9"), b[off:off + 8].hex()
 b[off:off + 8] = bytes.fromhex("e0031f2ac0035fd6")
 open(path, "wb").write(b)
 PYEOF
+
+debugfs -R "dump $APM $WORK/apm.so" "$OUT" 2>/dev/null
+echo "$APM_SHA256  $WORK/apm.so" | sha256sum -c --quiet -
+env -u PYTHONHOME -u PYTHONPATH /usr/bin/python3 -I - "$WORK/apm.so" "$APM_PCM_CHECK" <<'PYEOF'
+import sys
+path, off = sys.argv[1], int(sys.argv[2], 0)
+b = bytearray(open(path, "rb").read())
+# openDirectOutput, after the DIRECT-flag and linear-PCM tests; x19 = audio_config.
+# Stock: sample_rate >= 192001 -> direct (0x5f73c); else <= 2 channels -> the mixer
+# (0x5f874, NAME_NOT_FOUND). The channel count code after 0x5f70c is left unreachable;
+# nothing else branches into it.
+old = bytes.fromhex(
+    "680240b9"  # ldr  w8, [x19]
+    "29c09d52"  # mov  w9, #0xee01
+    "4900a072"  # movk w9, #0x2, lsl #16
+    "1f01096b"  # cmp  w8, w9
+    "22020054"  # b.hs 0x5f73c
+    "680640b9"  # ldr  w8, [x19, #4]
+    "097d1e53"  # lsr  w9, w8, #30
+    "3f090071"  # cmp  w9, #2
+    "a0000054"  # b.eq 0x5f71c
+)
+new = bytes.fromhex(
+    "680240b9"  # ldr  w8, [x19]             sample_rate
+    "690a40b9"  # ldr  w9, [x19, #8]         format
+    "6a0640b9"  # ldr  w10, [x19, #4]        channel_mask
+    "29011f32"  # orr  w9, w9, #2            PCM_16_BIT (1), PCM_32_BIT (3) -> 3
+    "1f314071"  # cmp  w8, #0xc, lsl #12     sample_rate >= 49152
+    "2029437a"  # ccmp w9, #3, #0, hs        and 16/32-bit integer
+    "4009437a"  # ccmp w10, #3, #0, eq       and AUDIO_CHANNEL_OUT_STEREO
+    "c0010054"  # b.eq 0x5f73c               -> direct output selection
+    "5b000014"  # b    0x5f874               -> the mixer
+)
+assert b[off:off + len(old)] == old, b[off:off + len(old)].hex()
+b[off:off + len(new)] = new
+open(path, "wb").write(b)
+PYEOF
+
+debugfs -R "dump $CIL $WORK/plat.cil" "$OUT" 2>/dev/null
+grep -q '^(typeattributeset system_file_type ' "$WORK/plat.cil"
+grep -qxF "$CIL_RULE" "$WORK/plat.cil" || printf '%s\n' "$CIL_RULE" >>"$WORK/plat.cil"
 
 debugfs -R "dump /system/framework/framework-res.apk $WORK/framework-res.apk" "$OUT" 2>/dev/null
 "$(dirname "$0")/build-overlay.sh" noroundwin "$WORK/framework-res.apk" "$WORK/overlay.apk"
@@ -182,13 +254,34 @@ sif $SF mode 0100755
 sif $SF uid 0
 sif $SF gid 2000
 ea_set -f $WORK/ctx-sf $SF security.selinux
+mkdir ${APM48%/*}
+sif ${APM48%/*} mode 040755
+ea_set -f $WORK/ctx-system ${APM48%/*} security.selinux
+write $WORK/apm.so $APM48
+sif $APM48 mode 0100644
+sif $APM48 uid 0
+sif $APM48 gid 0
+ea_set -f $WORK/ctx-lib $APM48 security.selinux
+rm $CIL
+write $WORK/plat.cil $CIL
+sif $CIL mode 0100644
+sif $CIL uid 0
+sif $CIL gid 0
+ea_set -f $WORK/ctx-sepolicy $CIL security.selinux
 EOF
 } >"$WORK/cmds"
 
+# The policy manager's copy (1 MB) needs room: grow, write, shrink back.
+truncate -s "$PART_BYTES" "$OUT"
+resize2fs "$OUT" >/dev/null
 debugfs -w -f "$WORK/cmds" "$OUT" >"$WORK/debugfs.log" 2>&1
 if grep -vE '^(debugfs [0-9.]+ \(|debugfs: |Allocated inode: [0-9]+$|$)' "$WORK/debugfs.log" | grep -q .; then
 	cat "$WORK/debugfs.log" >&2
 	exit 1
 fi
+e2fsck -fn "$OUT" >/dev/null
+resize2fs -M "$OUT" >/dev/null
+blocks=$(dumpe2fs -h "$OUT" 2>/dev/null | awk -F: '/^Block count/{gsub(/ /,"",$2); print $2}')
+truncate -s $((blocks * 4096)) "$OUT"
 e2fsck -fn "$OUT" >/dev/null
 echo "$OUT: compat fixes applied"

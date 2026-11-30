@@ -4,8 +4,9 @@
 # the NDK nor the SDK's build-tools 35. Built from the bare GSI they are the bytes the kit's
 # steps build in place (a Studio build's manifest, 2026-10-20).
 #
-# Needs the NDK r27c (NDK=), the SDK's build-tools 35.0.0 and android-35 (ANDROID_SDK=) and
-# the AOSP test keys from scripts/fetch-tools.sh.
+# Needs the NDK r27c (NDK=), the SDK's build-tools 35.0.0 and android-35 (ANDROID_SDK=),
+# gcc-aarch64-linux-gnu with libc6-dev-arm64-cross (uac2bridge) and the AOSP test keys from
+# scripts/fetch-tools.sh.
 #
 # Usage: scripts/build-prebuilt.sh <gsi.img> <out-dir>
 
@@ -25,7 +26,13 @@ cp "$WORK/tc/lib/libzx507tagcharset.so" "$OUT/libzx507tagcharset-arm.so"
 cp "$WORK/tc/lib64/libzx507tagcharset.so" "$OUT/libzx507tagcharset-arm64.so"
 "$ROOT/apps/volumedial/build.sh" "$OUT/ZX507VolumeDial.apk" >/dev/null
 "$ROOT/apps/setup/build.sh" "$OUT/ZX507Setup.apk" >/dev/null
+"$ROOT/usbdac/build.sh" "$OUT/uac2bridge" >/dev/null
+"$ROOT/apps/modes/build.sh" "$OUT/ZX507Modes.apk" >/dev/null
 (cd "$OUT" && cut -d' ' -f3 "$ROOT/kit/prebuilt.sha256" | xargs sha256sum >SHA256SUMS && cat SHA256SUMS)
+# Built but not in a prebuilt release yet: modes-gsi.sh builds them in place until they are.
+for f in uac2bridge ZX507Modes.apk; do
+	grep -q " $f\$" "$ROOT/kit/prebuilt.sha256" || echo "$(cd "$OUT" && sha256sum "$f")  (not in kit/prebuilt.sha256)"
+done
 if cmp -s "$OUT/SHA256SUMS" "$ROOT/kit/prebuilt.sha256"; then
 	echo "same as kit/prebuilt.sha256"
 else

@@ -12,9 +12,15 @@
 # files. The last step compiles services.jar and SystemUI on the host, so the odex the earlier
 # steps take from gsi/odex-cache/ (or leave out) do not reach the result.
 #
-# Usage: [RELEASE=1 [KEEP_SU=1]] scripts/build-image.sh <gsi.img> <stock-system.img> \
-#            <stock-vendor.img> <out.img>
-#        [RELEASE=1] scripts/build-image.sh --count    (the number of steps it would run)
+# LDAC_DECODER=<libldacBTBC.so> adds LDAC to the Bluetooth receiver with Sony's decoder from a
+# firmware you have (ldac-gsi.sh, docs/ldac-receiver.md). LOW_GAIN_TABLES=<dir> adds the Low
+# gain switch from Walkman One's gain_l tables (lowgain-gsi.sh, docs/low-gain.md). Such an
+# image is for your own unit.
+#
+# Usage: [RELEASE=1 [KEEP_SU=1]] [LDAC_DECODER=<so>] [LOW_GAIN_TABLES=<dir>] \
+#            scripts/build-image.sh <gsi.img> <stock-system.img> <stock-vendor.img> <out.img>
+#        [RELEASE=1] [LDAC_DECODER=x] [LOW_GAIN_TABLES=x] scripts/build-image.sh --count
+#            (the number of steps)
 
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -40,6 +46,9 @@ steps() {
 	step wallpaper-gsi
 	step firefox-gsi
 	step qstiles-gsi
+	step modes-gsi
+	[ -z "${LDAC_DECODER:-}" ] || step ldac-gsi "$LDAC_DECODER"
+	[ -z "${LOW_GAIN_TABLES:-}" ] || step lowgain-gsi "$STOCK_VENDOR" "$LOW_GAIN_TABLES"
 	step setup-gsi
 	step drop-trebleapp-gsi
 	[ -z "${RELEASE:-}" ] || step release-gsi

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mode pages in Traditional Chinese. The tiles stay in English, as the docs quote them. -->
+<resources>
+    <string name="screen_volume">音量</string>
+    <string name="screen_muted">靜音</string>
+    <string name="screen_switching">切換中…</string>
+    <string name="screen_failed">無法啟動：%1$s</string>
+    <string name="screen_bits">%1$d bit</string>
+    <string name="screen_khz">%1$s kHz</string>
+    <string name="screen_usbdac_waiting">等待電腦播放</string>
+    <string name="screen_usbdac_playing">電腦播放中</string>
+    <string name="screen_usbdac_off">USB DAC 已關閉</string>
+    <string name="screen_usbdac_route">電腦 → Walkman</string>
+    <string name="screen_usbdac_end">結束 USB DAC</string>
+    <string name="screen_usbdac_start">開啟 USB DAC</string>
+    <string name="screen_bt_title">藍牙接收</string>
+    <string name="screen_bt_off">藍牙接收已關閉</string>
+    <string name="screen_bt_restarting">藍牙重新啟動中…</string>
+    <string name="screen_bt_bluetooth_off">藍牙已關閉</string>
+    <string name="screen_bt_waiting">等待手機連線</string>
+    <string name="screen_bt_hint">在手機的藍牙設定中配對或連接「%1$s」</string>
+    <string name="screen_bt_discoverable">手機可搜尋到</string>
+    <string name="screen_bt_connected">已連線</string>
+    <string name="screen_bt_playing">播放中</string>
+    <string name="screen_bt_no_track">沒有播放中的曲目</string>
+    <string name="screen_bt_detail">%1$s kHz · %2$d bit</string>
+    <string name="screen_bt_ldac_detail">%1$s kHz · %2$d bit · %3$d kbps</string>
+    <string name="screen_bt_end">結束藍牙接收</string>
+    <string name="screen_bt_start">開啟藍牙接收</string>
+    <string name="screen_previous">上一首</string>
+    <string name="screen_play_pause">播放或暫停</string>
+    <string name="screen_next">下一首</string>
+
+    <!-- The Auto DSEE tile's restart dialog. -->
+    <string name="dsee_restart_on">重新開機後，所有 44.1 或 48 kHz 的 app 都會經過 DSEE Ultimate（需在 Sony「音效調整」中打開），更高取樣率的則以原始取樣率播放、不經過 DSEE。要現在重新開機嗎？</string>
+    <string name="dsee_restart_off">重新開機後，其他 app 的混音回到 192 kHz 高解析，DSEE 只作用在 W.music。要現在重新開機嗎？</string>
+    <string name="dsee_restart_now">重新開機</string>
+    <string name="dsee_restart_later">稍後</string>
+
+    <string name="home_label">ZX507 主畫面</string>
+    <string name="home_music">音樂</string>
+    <string name="home_btreceiver">藍牙接收</string>
+    <string name="home_sound">音效</string>
+    <string name="home_apps">應用程式</string>
+    <string name="home_settings">設定</string>
+    <string name="home_on">開啟中</string>
+    <string name="home_title">主畫面</string>
+    <string name="home_search">搜尋</string>
+    <string name="home_pinned_hint">在「應用程式」中長按 App，就能釘選到這裡。</string>
+    <string name="home_pin">釘選到主畫面</string>
+    <string name="home_unpin">從主畫面移除</string>
+    <string name="home_app_info">應用程式資訊</string>
+    <string name="home_back">返回</string>
+</resources>

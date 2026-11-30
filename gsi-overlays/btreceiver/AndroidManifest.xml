@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Bluetooth receiver mode (gsi-init/zx507-btreceiver.rc): AOSP's A2DP sink plays a phone's
+  stream only once it holds audio focus, and by default it waits for a media app on the
+  sink side to press play (a car's head unit). The Walkman has no such app, so the sink takes
+  focus itself when the phone starts streaming. Without receiver mode the sink profile is
+  off and this value is never read.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dev.walkman.zx507.overlay.btreceiver">
+    <overlay android:targetPackage="com.android.bluetooth"
+        android:isStatic="true"
+        android:priority="1" />
+    <application android:hasCode="false" />
+</manifest>

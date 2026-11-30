@@ -1,0 +1,46 @@
+# USB DAC mode, see /system/bin/zx507-usbdac.sh. sys.zx507.usbdac=1 turns it on, 0 off
+# (the ZX507 Modes quick-settings tile, or adb). Not persistent.
+#
+# phhsu_daemon is TrebleDroid's own permissive domain, the one the kit's other helpers run
+# in. These are services, not exec: the script waits for init and Android to let go of USB,
+# which a blocking exec would hold up. The bridge is its own service
+# because init kills a service's whole process group when the service exits.
+
+service zx507-usbdac /system/bin/zx507-usbdac.sh start
+    user root
+    group root audio
+    seclabel u:r:phhsu_daemon:s0
+    disabled
+    oneshot
+
+service zx507-usbdac-off /system/bin/zx507-usbdac.sh stop
+    user root
+    group root audio
+    seclabel u:r:phhsu_daemon:s0
+    disabled
+    oneshot
+
+service zx507-uac2bridge /system/bin/uac2bridge
+    user system
+    group audio
+    seclabel u:r:phhsu_daemon:s0
+    disabled
+    oneshot
+
+on property:sys.zx507.usbdac=1
+    start zx507-usbdac
+
+on property:sys.zx507.usbdac.state=bound
+    start zx507-uac2bridge
+
+on property:sys.zx507.usbdac=0
+    setprop sys.zx507.usbdac.state stopping
+    stop zx507-uac2bridge
+    stop zx507-usbdac
+    start zx507-usbdac-off
+
+# The bridge recovers from host stalls and rate changes by itself and exits only on a fatal
+# error. Leave DAC mode then, rather than keep a bound gadget that nobody reads.
+on property:init.svc.zx507-uac2bridge=stopped && property:sys.zx507.usbdac.state=on
+    setprop sys.zx507.usbdac.error "bridge exited"
+    setprop sys.zx507.usbdac 0

@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# Quick Settings down to five tiles on a GSI image copy (devlog 2026-10-19).
+# Quick Settings on a GSI image copy: the five tiles, then ZX507 Modes' three (devlogs
+# 2026-10-19, 2026-11-29).
 #
 # - gsi-overlays/qstiles (ZX507QsTiles, static) sets SystemUI's default tile list to Internet,
 #   Bluetooth, Do Not Disturb, auto-rotate and Battery Saver. It applies to a unit whose
 #   sysui_qs_tiles is unset (first boot) or says "default", and to the tile editor's Reset.
-# - gsi-init/zx507-qstiles.rc + zx507-qstiles-default.sh: once, after the first boot, drop the
-#   memory tile a debuggable SystemUI appends to that default.
+# - gsi-init/zx507-qstiles.rc + zx507-qstiles-default.sh: once, after the first boot, write the
+#   five plus the USB DAC, BT receiver and Low gain tiles, without the memory tile a debuggable
+#   SystemUI appends to the default.
 #
 # Android still adds a tile by itself when the owner turns its feature on elsewhere (hotspot,
 # color inversion, ...).

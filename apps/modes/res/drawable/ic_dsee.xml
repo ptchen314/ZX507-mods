@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A wave that gains finer detail to the right, and a spark: DSEE restoring what was lost. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M2,16c1.5,-5 3.5,-5 5,0s3.5,5 5,0c0.75,-3 1.75,-3 2.5,0s1.75,3 2.5,0c0.4,-1.6 0.9,-1.6 1.25,0s0.85,1.6 1.25,0" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M18,2l0.9,2.1L21,5l-2.1,0.9L18,8l-0.9,-2.1L15,5l2.1,-0.9z" />
+</vector>

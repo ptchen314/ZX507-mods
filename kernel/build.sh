@@ -59,13 +59,32 @@ make_k() {
 make_k android_dmp1_defconfig
 scripts/config --file "$WORK/obj/.config" \
 	--disable LOCALVERSION_AUTO --set-str LOCALVERSION "$RELEASE_SUFFIX" \
-	--enable EXFAT_FS
+	--enable EXFAT_FS \
+	--enable USB_CONFIGFS_F_UAC2 --disable USB_AUDIO --disable USB_CONFIGFS_F_LB_SS
 make_k olddefconfig
+# USB DAC mode (patch 0005, usbdac/): olddefconfig drops the option silently if a
+# dependency is missing, so check that the function is really built in. USB_AUDIO is
+# the legacy g_audio module: patch 0005 makes UAC2 capture-only, which g_audio does not
+# build against, and the vendor never shipped g_audio.ko.
+# LB_SS is the configfs loopback/source-sink pair, USB compliance-test functions that no
+# init script of the vendor or the GSI creates. Dropping it keeps the Image within stock's
+# 28,940,800 bytes with UAC2 in, so the boot image keeps Sony's layout (the ramdisk stays
+# where the bootloader has always found it).
+for c in USB_CONFIGFS_F_UAC2 USB_F_UAC2 USB_U_AUDIO; do
+	grep -q "^CONFIG_$c=y$" "$WORK/obj/.config" || { echo "CONFIG_$c is not =y" >&2; exit 1; }
+done
 make_k -j"$(nproc)" Image modules >"$OUT/build.log" 2>&1 || {
 	tail -n 60 "$OUT/build.log"
 	exit 1
 }
 
+# Every kernel that has booted on the unit had stock's size. A bigger one moves the ramdisk
+# in the boot image (repack-boot.py), which Sony's bootloader has never been tested with.
+SIZE=$(stat -c %s "$WORK/obj/arch/arm64/boot/Image")
+[ "$SIZE" -le 28940800 ] || {
+	echo "Image is $SIZE bytes, over stock's 28940800: the boot image layout would change" >&2
+	exit 1
+}
 cp "$WORK/obj/arch/arm64/boot/Image" "$WORK/obj/vmlinux" \
 	"$WORK/obj/Module.symvers" "$WORK/obj/.config" "$OUT/"
 cat "$WORK/obj/include/config/kernel.release"

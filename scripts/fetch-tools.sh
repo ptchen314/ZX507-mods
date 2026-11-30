@@ -65,6 +65,14 @@ fetch $MAVEN/com/google/guava/guava/27.1-android/guava-27.1-android.jar "$T/dexl
 fetch https://deb.debian.org/debian/pool/main/b/busybox/busybox-static_1.37.0-6+b9_arm64.deb \
 	"$T/busybox-dl/busybox-static_1.37.0-6+b9_arm64.deb" \
 	c833be48abfa16bc19c4966ec93e289ff1ce5d2f1476cad3a57bd105378cd15c
+# avbtool, for reading images (docs/android-upgrade-feasibility.md). No build step needs it.
+if [ ! -s "$T/avb-dl/avbtool.py" ]; then
+	mkdir -p "$T/avb-dl"
+	curl -sSfL "https://android.googlesource.com/platform/external/avb/+/8261ecd67956f6e9647ff5fd4aeb829f75fb3f66/avbtool.py?format=TEXT" |
+		base64 -d >"$T/avb-dl/avbtool.py.part"
+	mv "$T/avb-dl/avbtool.py.part" "$T/avb-dl/avbtool.py"
+fi
+check "$T/avb-dl/avbtool.py" 69783733ce5e198317b02a5567cc356e898c891de872f58a963e9d5c082973c6
 fetch https://deb.debian.org/debian/pool/main/q/qemu/qemu-user_10.0.13+ds-0+deb13u1_amd64.deb \
 	"$T/qemu-dl/qemu-user_10.0.13+ds-0+deb13u1_amd64.deb" \
 	ca6ede739327a20ae5a3498230c8a3a9a072c586e131bc6bcc1201eb1725e336

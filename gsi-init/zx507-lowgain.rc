@@ -1,0 +1,22 @@
+# Low gain, see /system/bin/zx507-lowgain.sh. persist.sys.zx507.tuning.lowgain=true turns it
+# on, false off (the ZX507 Modes quick-settings tile, or adb). Off until switched on. Only in
+# an image built with LOW_GAIN_TABLES= (scripts/lowgain-gsi.sh).
+#
+# The script runs whenever the switch changes and each time Sony's own table loader
+# (load_volume_table, /vendor/etc/init/hw/init.icx1295.rc) has finished, since that puts
+# Sony's tables back. phhsu_daemon is TrebleDroid's own permissive domain, as for the USB
+# DAC. Never stopped from here: init would kill the process group, and with it a dacdat
+# halfway through a table.
+
+service zx507-lowgain /system/bin/zx507-lowgain.sh
+    user root
+    group root
+    seclabel u:r:phhsu_daemon:s0
+    disabled
+    oneshot
+
+on property:persist.sys.zx507.tuning.lowgain=*
+    start zx507-lowgain
+
+on property:init.svc.load_volume_table=stopped
+    start zx507-lowgain

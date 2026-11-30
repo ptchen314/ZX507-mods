@@ -12,6 +12,8 @@ firmware/.tmp*
 
 # Derived extraction trees
 extracted/
+# Sony's LDAC decoder from a ZX300/WM1 firmware (scripts/ldac-gsi.sh input, docs/ldac-receiver.md).
+libldacBTBC*.so
 
 # Device capture output and the firmware decryption key. Never commit these.
 secrets/

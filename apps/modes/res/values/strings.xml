@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ZX507 Modes</string>
+    <string name="usbdac_label">USB DAC</string>
+    <string name="usbdac_off">Off</string>
+    <string name="usbdac_busy">Switching…</string>
+    <string name="usbdac_on">Computer → Walkman</string>
+    <string name="usbdac_failed">Failed: %1$s</string>
+    <string name="btreceiver_label">BT receiver</string>
+    <string name="btreceiver_off">Off</string>
+    <string name="btreceiver_on">Phone → Walkman</string>
+    <string name="btreceiver_restarting">Restarting Bluetooth…</string>
+    <string name="lowgain_label">Low gain</string>
+    <string name="lowgain_unavailable">Not in this build</string>
+    <string name="lowgain_off">Off</string>
+    <string name="lowgain_on">Quieter curve</string>
+    <string name="lowgain_busy">Switching…</string>
+    <string name="lowgain_eu">EU limit: Sony\'s tables</string>
+    <string name="lowgain_waiting">Waiting for Sony\'s tables</string>
+    <string name="lowgain_failed">Failed, see logcat</string>
+    <string name="lowgain_turned_down">Off, volume %1$d → %2$d</string>
+    <string name="lowgain_no_volume">Still on: volume not lowered</string>
+    <string name="lowgain_alert">Still on: close the volume alert</string>
+    <string name="dsee_label">Auto DSEE</string>
+    <string name="dsee_off">W.music only</string>
+    <string name="dsee_on">44.1/48 kHz via DSEE</string>
+    <string name="dsee_pending">Restart to apply</string>
+    <string name="dsee_restart_on">After a restart, every app at 44.1 or 48 kHz goes through DSEE Ultimate (when it is on in Sony\'s Sound adjustment), and anything higher plays at its own rate without it. Restart now?</string>
+    <string name="dsee_restart_off">After a restart, other apps are mixed at up to 192 kHz again, and DSEE works on W.music only. Restart now?</string>
+    <string name="dsee_restart_now">Restart</string>
+    <string name="dsee_restart_later">Later</string>
+
+    <!-- The mode pages. -->
+    <string name="screen_volume">Volume</string>
+    <string name="screen_muted">Muted</string>
+    <string name="screen_switching">Switching…</string>
+    <string name="screen_failed">Could not start: %1$s</string>
+    <string name="screen_bits">%1$d bit</string>
+    <string name="screen_khz">%1$s kHz</string>
+    <string name="screen_usbdac_waiting">Waiting for the computer to play</string>
+    <string name="screen_usbdac_playing">Playing from the computer</string>
+    <string name="screen_usbdac_off">USB DAC is off</string>
+    <string name="screen_usbdac_route">Computer → Walkman</string>
+    <string name="screen_usbdac_end">End USB DAC</string>
+    <string name="screen_usbdac_start">Start USB DAC</string>
+    <string name="screen_bt_title">Bluetooth receiver</string>
+    <string name="screen_bt_off">The receiver is off</string>
+    <string name="screen_bt_restarting">Restarting Bluetooth…</string>
+    <string name="screen_bt_bluetooth_off">Bluetooth is off</string>
+    <string name="screen_bt_waiting">Waiting for a phone</string>
+    <string name="screen_bt_hint">On the phone, pair with or connect to “%1$s”</string>
+    <string name="screen_bt_discoverable">Visible to phones</string>
+    <string name="screen_bt_connected">Connected</string>
+    <string name="screen_bt_playing">Playing</string>
+    <string name="screen_bt_no_track">Nothing playing</string>
+    <string name="screen_bt_detail">%1$s kHz · %2$d bit</string>
+    <string name="screen_bt_ldac_detail">%1$s kHz · %2$d bit · %3$d kbps</string>
+    <string name="screen_bt_end">End receiver</string>
+    <string name="screen_bt_start">Start receiver</string>
+    <string name="screen_previous">Previous</string>
+    <string name="screen_play_pause">Play or pause</string>
+    <string name="screen_next">Next</string>
+
+    <!-- The home screen (HomeActivity). -->
+    <string name="home_label">ZX507 Home</string>
+    <string name="home_music">Music</string>
+    <string name="home_btreceiver">BT receiver</string>
+    <string name="home_sound">Sound</string>
+    <string name="home_apps">Apps</string>
+    <string name="home_settings">Settings</string>
+    <string name="home_on">On</string>
+    <string name="home_title">Home</string>
+    <string name="home_search">Search apps</string>
+    <string name="home_pinned_hint">Long-press an app in Apps to pin it here.</string>
+    <string name="home_pin">Pin to home</string>
+    <string name="home_unpin">Remove from home</string>
+    <string name="home_app_info">App info</string>
+    <string name="home_back">Back</string>
+</resources>
