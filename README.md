@@ -61,8 +61,11 @@ short:
    guide. `scripts/fetch-tools.sh` downloads the GSI and host tools, each pinned by sha256.
 2. **Your firmware and key**: Sony's `.UPG` for the ZX500 series (`scripts/fetch-firmware.sh`)
    and `icx_nvp.cfg` from your own player (`scripts/capture-device.sh`). Keep the key private.
-3. **Kernel**: build it with `kernel/build.sh` from Sony's GPL source. Upstream's release
-   kernel `kernel-4.14.78-zx507-1` works for everything but the USB DAC (it lacks patch 0005).
+3. **Kernel**: download `Image-zx507-4.14.78-mods-1` from the release
+   [`kernel-4.14.78-zx507-mods-1`](https://github.com/ptchen314/ZX507-mods/releases/tag/kernel-4.14.78-zx507-mods-1)
+   (patches 0001 to 0005, with its complete source), or build it yourself from Sony's GPL
+   source ([`docs/install.md`](docs/install.md#2-the-kernel)). Upstream's
+   `kernel-4.14.78-zx507-1` lacks patch 0005, so the USB DAC does not work with it.
 4. **Images**:
 
    ```
@@ -115,7 +118,7 @@ so; the scripts download each item from its source, pinned by hash, or ask the o
 
 | Project | Used for | Licence |
 |---|---|---|
-| [RedHatOnTop/walkman-zx507](https://github.com/RedHatOnTop/walkman-zx507) | The base of this kit; its `prebuilt-2` and `kernel-4.14.78-zx507-1` releases are what the scripts download | GPL-3.0-or-later |
+| [RedHatOnTop/walkman-zx507](https://github.com/RedHatOnTop/walkman-zx507) | The base of this kit; its `prebuilt-2` release is what `scripts/fetch-tools.sh` downloads | GPL-3.0-or-later |
 | [RedHatOnTop/walkman-manager](https://github.com/RedHatOnTop/walkman-manager) | The graphical installer for the upstream kit | see the project |
 | [TrebleDroid](https://github.com/TrebleDroid/treble_experimentations) | The Android 13 GSI, `ci-20230905` arm64 A/B vanilla | AOSP licences |
 | [Android Open Source Project](https://source.android.com/) | Android 13; `avbtool`; `libldac` (the encoder in the LDAC test); the aarch64-linux-android-4.9 GCC for the kernel | Apache-2.0, GPL-2.0 |
@@ -140,7 +143,8 @@ after `2db7296`.
 
 - The kernel patches in `kernel/patches/` change the Linux kernel and are **GPL-2.0** like it
   (the exFAT driver in 0004 is GPL-2.0-or-later). A published kernel `Image` must come with
-  its complete corresponding source (`kernel/release.sh`).
+  its complete corresponding source (`kernel/release.sh`), as the release
+  `kernel-4.14.78-zx507-mods-1` does.
 - `usbdac/` (the bridge, its tinyalsa patch, and `zx507-usbdac.sh`, adapted from it) and
   kernel patch 0005 come from remove/ZX500-USB-DAC and are **GPL-2.0** like that project. The
   bridge links tinyalsa (BSD-3-Clause) statically.

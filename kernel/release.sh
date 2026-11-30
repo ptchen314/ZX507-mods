@@ -52,7 +52,8 @@ first on PATH, a \`hostname\` that prints "kit" (the GPU driver compiles the hos
   make -C $KSRC ARCH=arm64 CROSS_COMPILE=aarch64-linux-android- \\
     HOSTCFLAGS="-Wall -O2 -fomit-frame-pointer -std=gnu89 -fcommon" O=$BUILD/obj Image
 EOF
-tar -C "$BUILD" -cf - "$NAME" | xz -T0 -6 >"$OUT/$NAME.tar.xz"
+# Owner root, not the build account's name.
+tar -C "$BUILD" --owner=0 --group=0 --numeric-owner -cf - "$NAME" | xz -T0 -6 >"$OUT/$NAME.tar.xz"
 rm -rf "$STAGE"
 (cd "$OUT" && sha256sum Image "$NAME.tar.xz" >SHA256SUMS && cat SHA256SUMS)
 grep -a -o -m1 'Linux version [[:print:]]*' "$OUT/Image"

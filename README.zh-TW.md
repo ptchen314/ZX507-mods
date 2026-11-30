@@ -56,8 +56,11 @@ ZX507-mods 是 [RedHatOnTop/walkman-zx507](https://github.com/RedHatOnTop/walkma
    `scripts/fetch-tools.sh` 會下載 GSI 和主機工具，每個都以 sha256 鎖定。
 2. **你自己的韌體和金鑰**：ZX500 系列的 Sony `.UPG`（`scripts/fetch-firmware.sh`），以及從你自己播放器
    取出的 `icx_nvp.cfg`（`scripts/capture-device.sh`）。金鑰請自行保管，不要外流。
-3. **核心**：用 `kernel/build.sh` 從 Sony 的 GPL 原始碼建置。上游發布的核心 `kernel-4.14.78-zx507-1`
-   除了 USB DAC 以外都能用（它沒有修補 0005）。
+3. **核心**：到 Release
+   [`kernel-4.14.78-zx507-mods-1`](https://github.com/ptchen314/ZX507-mods/releases/tag/kernel-4.14.78-zx507-mods-1)
+   下載 `Image-zx507-4.14.78-mods-1`（修補 0001 到 0005 都在裡面，完整原始碼放在同一頁），或照
+   [`docs/install.md`](docs/install.md#2-the-kernel) 從 Sony 的 GPL 原始碼自己編。上游的
+   `kernel-4.14.78-zx507-1` 少了修補 0005，USB DAC 不能用。
 4. **映像檔**：
 
    ```
@@ -102,7 +105,7 @@ ZX507-mods 是 [RedHatOnTop/walkman-zx507](https://github.com/RedHatOnTop/walkma
 
 | 專案 | 用途 | 授權 |
 |---|---|---|
-| [RedHatOnTop/walkman-zx507](https://github.com/RedHatOnTop/walkman-zx507) | 本工具的基礎；腳本下載的 `prebuilt-2` 和 `kernel-4.14.78-zx507-1` 都是它的發布檔 | GPL-3.0-or-later |
+| [RedHatOnTop/walkman-zx507](https://github.com/RedHatOnTop/walkman-zx507) | 本工具的基礎；`scripts/fetch-tools.sh` 下載的 `prebuilt-2` 是它的發布檔 | GPL-3.0-or-later |
 | [RedHatOnTop/walkman-manager](https://github.com/RedHatOnTop/walkman-manager) | 上游版本的圖形化安裝工具 | 見該專案 |
 | [TrebleDroid](https://github.com/TrebleDroid/treble_experimentations) | Android 13 GSI，`ci-20230905` arm64 A/B vanilla | AOSP 各授權 |
 | [Android Open Source Project](https://source.android.com/) | Android 13；`avbtool`；`libldac`（LDAC 測試用的編碼器）；建置核心用的 aarch64-linux-android-4.9 GCC | Apache-2.0、GPL-2.0 |

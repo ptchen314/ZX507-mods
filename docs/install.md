@@ -65,10 +65,19 @@ get past first boot on it. `kernel/patches/` adds it (0001), the Himax touch fir
 (0003), exFAT for SD cards (0004) and the USB DAC's UAC2 gadget (0005, from
 remove/ZX500-USB-DAC: 44.1 to 384 kHz, host volume and mute, the rate the host plays at).
 
-The release `kernel-4.14.78-zx507-1` has 0001 to 0004 built: `Image-zx507-4.14.78-1` (sha256
-`19c3af6fc902f74a47b73b7320821ba189021362d080e07dbe1e965b12afb336`), with its complete source,
-`.config` and `SHA256SUMS` beside it. With it, everything works but the USB DAC, whose tile
-then fails and puts USB back. For the USB DAC, build the kernel yourself:
+ZX507-mods' release
+[`kernel-4.14.78-zx507-mods-1`](https://github.com/ptchen314/ZX507-mods/releases/tag/kernel-4.14.78-zx507-mods-1)
+has all five built: `Image-zx507-4.14.78-mods-1` (sha256
+`0b5e403a140c6aac15e4d30c3b5acee5d5123276987defd343cdb5a072c68838`), with its complete source,
+`.config` and `SHA256SUMS` beside it. It is the kernel the test unit runs. Download it and go
+on with step 3 below.
+
+Upstream's release `kernel-4.14.78-zx507-1` has 0001 to 0004 built: `Image-zx507-4.14.78-1`
+(sha256 `19c3af6fc902f74a47b73b7320821ba189021362d080e07dbe1e965b12afb336`). With it,
+everything works but the USB DAC, whose tile then fails and puts USB back.
+
+To build the kernel yourself (`kernel/release.sh` at `/build` gives the release's Image byte
+for byte):
 
 1. Sony's GPL source for this player:
    `https://prodgpl.blob.core.windows.net/download/Audio/20211022/gpl_source.tgz`
