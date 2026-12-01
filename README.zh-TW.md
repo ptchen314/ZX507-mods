@@ -28,9 +28,11 @@ ZX507-mods 是 [RedHatOnTop/walkman-zx507](https://github.com/RedHatOnTop/walkma
 | **Low gain**（可選） | Walkman One 的 ZX300 低增益音量曲線，表格由**你自己提供**；每一格音量都不會比原廠大聲。 | `tuning/`、`scripts/lowgain-gsi.sh`、`scripts/dac-table.py`、[`docs/low-gain.md`](docs/low-gain.md) |
 | **Auto DSEE** | 所有 App 的 44.1／48 kHz 音訊都經過 DSEE Ultimate；48 kHz 以上的整數 PCM 以原取樣率直通。 | `gsi-init/zx507-audio.rc`、`scripts/compat-gsi.sh` 裡的 audio policy 修補 |
 | **ZX507 Modes** | 一個系統 App，包含快速設定圖塊，以及 USB DAC 和藍牙接收的全螢幕頁面。 | `apps/modes/`、`scripts/modes-gsi.sh` |
-| **ZX507 主畫面** | 預設桌面：W.music 的程式庫版面和迷你播放列、App 搜尋、釘選 App。在這顆 GPU 上的卡頓畫面遠少於 Launcher3。W.music 的圖示是執行時從機器上安裝的 W.music 讀取，repo 裡沒有任何一張。 | `apps/modes/src/.../HomeActivity.java`、`WMusic.java` |
+| **ZX507 主畫面** | 預設桌面：W.music 的程式庫版面和迷你播放列、App 搜尋、釘選 App。在這顆 GPU 上的卡頓畫面遠少於 Launcher3。W.music 的圖示是執行時從機器上安裝的 W.music 讀取，repo 裡沒有這些圖檔，只在截圖裡看得到。 | `apps/modes/src/.../HomeActivity.java`、`WMusic.java` |
 | **W.music 相容 Android 13** | W.music 的藍牙編碼檢查在 Android 13 會丟出例外，讓它接藍牙耳機時播放服務停止；建置時修補。 | `scripts/WmusicCodecFix.java` |
 | **Windows 刷機** | 從 Windows 刷入整組映像：檢查每個檔案、顯示步驟，`-KeepData` 可不清資料更新。另附 bootloader USB 驅動的修正。 | `scripts/flash-install.ps1`、`scripts/fastboot-driver.ps1` |
+
+這些功能在機器上的樣子：[`docs/screenshots.md`](docs/screenshots.md)。
 
 來自上游、用途不變的部分：
 
@@ -95,7 +97,7 @@ ZX507-mods 是 [RedHatOnTop/walkman-zx507](https://github.com/RedHatOnTop/walkma
 | `audio-shim/`、`tag-charset/`、`compat-scale/`、`microg/` | 其他放進映像檔的程式碼。 |
 | `gsi-init/`、`gsi-overlays/`、`gsi-etc/`、`gsi-debug/` | init 腳本、資源 overlay、除錯版的包裝程式。 |
 | `kit/`、`firmware/`、`gsi/` | 用來驗證輸入檔的雜湊值。 |
-| `docs/` | 安裝指南、功能說明、測試清單、分析文件。 |
+| `docs/` | 安裝指南、功能說明、截圖、測試清單、分析文件。 |
 | `devlog/` | 依日期記錄嘗試過什麼、哪些成功、哪些失敗。 |
 
 ## 引用與致謝
@@ -135,7 +137,8 @@ ZX507-mods 沿用上游的授權：我們的程式碼和文件採用 **GNU Gener
   它的輔助程式在執行時才載入 Sony 的解碼器，解碼器本身不在這裡。
 
 Sony 的韌體、App、函式庫、圖示和映像檔屬於 Sony，不受這裡任何授權涵蓋，也不在這個 repo 裡；用它們建出的
-任何東西都不得散布。每位機主自行準備韌體檔，以及從自己播放器取出的金鑰。
+任何東西都不得散布。主畫面截圖裡看得到三個 W.music 圖示，它們一樣屬於 Sony。每位機主自行準備韌體檔，
+以及從自己播放器取出的金鑰。
 
 Sony、Walkman、W.music、LDAC 和 DSEE 是 Sony Group Corporation 的商標。本專案與 Sony 無關，也未經
 Sony 認可。

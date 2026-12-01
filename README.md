@@ -31,9 +31,11 @@ a Sony file checks its hash first and stops on any other.
 | **Low gain** (optional) | Walkman One's quieter ZX300 volume curve, from tables **you supply**; never louder than stock at any step. | `tuning/`, `scripts/lowgain-gsi.sh`, `scripts/dac-table.py`, [`docs/low-gain.md`](docs/low-gain.md) |
 | **Auto DSEE** | DSEE Ultimate for every app at 44.1/48 kHz; integer PCM above 48 kHz goes direct at its own rate. | `gsi-init/zx507-audio.rc`, the audio-policy patch in `scripts/compat-gsi.sh` |
 | **ZX507 Modes** | One system app with the Quick Settings tiles and the full-screen USB DAC and receiver pages. | `apps/modes/`, `scripts/modes-gsi.sh` |
-| **ZX507 Home** | The default home: W.music's library layout and mini player, app search, pinned apps. Far fewer slow frames than Launcher3 on this GPU. W.music's icons are read from the installed W.music at run time; none is in this repository. | `apps/modes/src/.../HomeActivity.java`, `WMusic.java` |
+| **ZX507 Home** | The default home: W.music's library layout and mini player, app search, pinned apps. Far fewer slow frames than Launcher3 on this GPU. W.music's icons are read from the installed W.music at run time; no copy of them is in this repository, though they show in the screenshots. | `apps/modes/src/.../HomeActivity.java`, `WMusic.java` |
 | **W.music on Android 13** | W.music's Bluetooth codec check threw on Android 13 and stopped its playback service with Bluetooth headphones; patched at build time. | `scripts/WmusicCodecFix.java` |
 | **Windows install** | Flash an install set from Windows: checks every file, shows the plan, `-KeepData` to update without a wipe. A fix for the bootloader's USB driver. | `scripts/flash-install.ps1`, `scripts/fastboot-driver.ps1` |
+
+What these look like on the unit: [`docs/screenshots.md`](docs/screenshots.md).
 
 From upstream, unchanged in purpose:
 
@@ -103,10 +105,10 @@ stock: [`docs/install.md`](docs/install.md#back-to-stock).
 | `audio-shim/`, `tag-charset/`, `compat-scale/`, `microg/` | Other code that goes into the image. |
 | `gsi-init/`, `gsi-overlays/`, `gsi-etc/`, `gsi-debug/` | Init scripts, resource overlays, the debug build's wrapper. |
 | `kit/`, `firmware/`, `gsi/` | Hashes the kit checks its inputs against. |
-| `docs/` | Install guide, feature notes, test checklists, analysis. |
+| `docs/` | Install guide, feature notes, screenshots, test checklists, analysis. |
 | `devlog/` | What was tried, what worked and what failed, by date. |
 
-Documents: [install](docs/install.md) · [LDAC receiver](docs/ldac-receiver.md) ·
+Documents: [install](docs/install.md) · [screenshots](docs/screenshots.md) · [LDAC receiver](docs/ldac-receiver.md) ·
 [Low gain](docs/low-gain.md) · [WM1ZM2 port](docs/wm1zm2-port.md) ·
 [Sony apps on Android 13](docs/sony-apps-on-a13.md) · [firmware inventory](docs/firmware-inventory.md) ·
 [static analysis](docs/static-analysis.md) · [feasibility](docs/android-upgrade-feasibility.md).
@@ -153,8 +155,9 @@ after `2db7296`.
   not here.
 
 Sony's firmware, apps, libraries, icons and images are Sony's. They are not covered by any
-licence here, are not in this repository, and nothing built from them may be passed on. Each
-owner brings their own firmware file and the key from their own player.
+licence here, are not in this repository, and nothing built from them may be passed on. Three
+of W.music's icons can be seen in the ZX507 Home screenshots; they are Sony's too. Each owner
+brings their own firmware file and the key from their own player.
 
 Sony, Walkman, W.music, LDAC and DSEE are trademarks of Sony Group Corporation. This project
 is not affiliated with or endorsed by Sony.
