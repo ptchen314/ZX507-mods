@@ -1,11 +1,11 @@
 # Screenshots · 截圖
 
-Taken on one NW-ZX507 running this kit's build of 2026-11-30, with `adb exec-out screencap`.
-The unit's system language is Traditional Chinese. Only the Wi-Fi name and one album cover were
-blanked out; nothing else was edited.
+Taken with `screencap` on one NW-ZX507 running this kit's build of 2026-11-30. The unit's
+system language is Traditional Chinese. Only the Wi-Fi name and one album cover were blanked
+out; nothing else was edited.
 
-在一台 NW-ZX507 上用 `adb exec-out screencap` 截的，系統是這套工具 2026-11-30 的版本，介面語言是繁體中文。
-截完只遮掉 Wi-Fi 名稱和一張專輯封面，其他都沒動。
+在一台 NW-ZX507 上用 `screencap` 截的，系統是這套工具 2026-11-30 的版本，介面語言是繁體中文。截完只遮掉
+Wi-Fi 名稱和一張專輯封面，其他都沒動。
 
 ## ZX507 Home · ZX507 主畫面
 
@@ -48,16 +48,20 @@ ZX507 Modes 的圖塊。點 USB DAC 或 BT receiver 會開啟該模式，並打�
 
 ## USB DAC
 
+<p>
 <img src="screenshots/usb-dac-off.png" width="300" alt="The USB DAC page before the DAC is turned on">
+<img src="screenshots/usb-dac-on.png" width="300" alt="The USB DAC page with the DAC on, waiting for the computer to play">
+</p>
 
-The page that the USB DAC tile, or the USB DAC entry on the home screen, opens; here before the DAC
-is turned on. With the DAC on, the Walkman is the computer's USB sound card: the page shows the
-rate and bit depth the computer plays at, and the volume ring follows the Walkman's keys. While
-it runs, USB is the sound card only, with no adb and no file transfer.
+The page that the USB DAC tile, or the USB DAC entry on the home screen, opens: off on the left;
+on at the right, waiting for the computer to play. With the DAC on, the Walkman is the
+computer's USB sound card ("ZX500 USB-DAC"). Once the computer plays, the page shows the rate
+and bit depth; the volume ring follows the Walkman's keys. While it runs, USB is the sound card
+only, with no adb and no file transfer.
 
-從快速設定圖塊或主畫面的「USB DAC」打開的頁面，這張是還沒開啟的樣子。開啟後 Walkman 就是電腦的 USB 音效卡，
-頁面會顯示電腦正在播放的取樣率和位元深度，音量圈跟著 Walkman 的按鍵走。開著的時候 USB 只當音效卡用，
-adb 和檔案傳輸都不能用。
+從快速設定圖塊或主畫面的「USB DAC」打開的頁面，左邊是關閉時，右邊是開啟後、等電腦播放的樣子。開啟後
+Walkman 就是電腦的 USB 音效卡（「ZX500 USB-DAC」）。電腦開始播放後，頁面會顯示取樣率和位元深度；音量圈
+跟著 Walkman 的按鍵走。開著的時候 USB 只當音效卡用，adb 和檔案傳輸都不能用。
 
 ## Bluetooth receiver · 藍牙接收
 
@@ -71,6 +75,18 @@ control the phone's player.
 等待手機連線的畫面。等待時手機搜尋得到 Walkman（畫面上的「手機可搜尋到」），新手機直接在自己的藍牙設定裡
 配對就好。手機連上後，頁面會顯示手機、編碼和取樣率（LDAC 另外顯示位元率）以及曲目；畫面上的按鈕和 Walkman
 側邊按鍵都能控制手機的播放。
+
+## Android 13 and the kernel · Android 13 與核心
+
+<img src="screenshots/android-version.png" width="300" alt="Settings, Android version: 13, kernel 4.14.78-g69dd21e">
+
+The Android version page in Settings: Android 13 from TrebleDroid's `ci-20230905` GSI, on this
+kit's kernel `4.14.78-g69dd21e`, the one in the release
+[`kernel-4.14.78-zx507-mods-1`](https://github.com/ptchen314/ZX507-mods/releases/tag/kernel-4.14.78-zx507-mods-1).
+
+設定裡的「Android 版本」頁：TrebleDroid `ci-20230905` GSI 的 Android 13，跑在這套工具的核心
+`4.14.78-g69dd21e` 上，也就是 Release
+[`kernel-4.14.78-zx507-mods-1`](https://github.com/ptchen314/ZX507-mods/releases/tag/kernel-4.14.78-zx507-mods-1) 裡的那一個。
 
 ## Not shown · 沒有截圖的部分
 
