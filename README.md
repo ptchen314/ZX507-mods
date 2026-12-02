@@ -7,6 +7,18 @@ the stock player never had: **USB DAC**, a **Bluetooth receiver** (with optional
 **Auto DSEE** for every app, an optional **Low gain** volume curve, and **ZX507 Home**, a light
 home screen in the look of W.music.
 
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/home.png" width="170" alt="ZX507 Home: six entries, the volume, and the mini player"><br>ZX507 Home</td>
+    <td align="center"><img src="docs/screenshots/quick-settings.png" width="170" alt="Quick Settings with the USB DAC, BT receiver and Auto DSEE tiles"><br>Quick Settings</td>
+    <td align="center"><img src="docs/screenshots/usb-dac-on.png" width="170" alt="The USB DAC page with the DAC on, waiting for the computer to play"><br>USB DAC, on</td>
+    <td align="center"><img src="docs/screenshots/bt-receiver.png" width="170" alt="The Bluetooth receiver page waiting for a phone"><br>Bluetooth receiver</td>
+  </tr>
+</table>
+
+What each one shows, plus the app search, the USB DAC page while off, and the Android version
+page: [`docs/screenshots.md`](docs/screenshots.md).
+
 ZX507-mods is a modified version of [RedHatOnTop/walkman-zx507](https://github.com/RedHatOnTop/walkman-zx507)
 (GPL-3.0-or-later), built on its commit `2db7296` with the full upstream history kept. What
 was changed, and why, is in the commit history and in [`devlog/2026-11-28.md`](devlog/2026-11-28.md)
@@ -27,15 +39,13 @@ a Sony file checks its hash first and stops on any other.
 |---|---|---|
 | **USB DAC** | A computer plays through the Walkman: a UAC2 sound card, 44.1 to 384 kHz, 24-bit, out of whichever jack has a plug (4.4 mm first). The Walkman's keys set the level; W.music pauses while it runs. | `kernel/patches/0005-*`, `usbdac/`, `gsi-init/zx507-usbdac.rc` |
 | **Bluetooth receiver** | A phone streams to the Walkman (A2DP sink, AVRCP controller). The receiver page shows the phone, codec, rate and track; while it waits, the Walkman is visible for pairing. The side keys control the phone. | `gsi-init/zx507-btreceiver.rc`, `gsi-overlays/btreceiver/` |
-| **LDAC for the receiver** (optional) | LDAC decoding with Sony's decoder from a ZX300/WM1 firmware **you supply**. The Opus sink is left out, so phones stay on LDAC. | `ldac/`, `scripts/ldac-gsi.sh`, [`docs/ldac-receiver.md`](docs/ldac-receiver.md) |
+| **LDAC for the receiver** (optional) | LDAC decoding with Sony's decoder from a ZX300/WM1 firmware **you supply**. The Opus sink is left out: with it, a phone switches to Opus at the start of every stream and never stays on LDAC. | `ldac/`, `scripts/ldac-gsi.sh`, [`docs/ldac-receiver.md`](docs/ldac-receiver.md) |
 | **Low gain** (optional) | Walkman One's quieter ZX300 volume curve, from tables **you supply**; never louder than stock at any step. | `tuning/`, `scripts/lowgain-gsi.sh`, `scripts/dac-table.py`, [`docs/low-gain.md`](docs/low-gain.md) |
 | **Auto DSEE** | DSEE Ultimate for every app at 44.1/48 kHz; integer PCM above 48 kHz goes direct at its own rate. | `gsi-init/zx507-audio.rc`, the audio-policy patch in `scripts/compat-gsi.sh` |
 | **ZX507 Modes** | One system app with the Quick Settings tiles and the full-screen USB DAC and receiver pages. | `apps/modes/`, `scripts/modes-gsi.sh` |
-| **ZX507 Home** | The default home: W.music's library layout and mini player, app search, pinned apps. Far fewer slow frames than Launcher3 on this GPU. W.music's icons are read from the installed W.music at run time; no copy of them is in this repository, though they show in the screenshots. | `apps/modes/src/.../HomeActivity.java`, `WMusic.java` |
+| **ZX507 Home** | The default home: W.music's library layout and mini player, app search, pinned apps. Under 1% janky frames, against 12.4% for Launcher3 ([devlog 2026-11-29](devlog/2026-11-29.md)). W.music's icons are read from the installed W.music at run time; no copy of them is in this repository, though they show in the screenshots. | `apps/modes/src/.../HomeActivity.java`, `WMusic.java` |
 | **W.music on Android 13** | W.music's Bluetooth codec check threw on Android 13 and stopped its playback service with Bluetooth headphones; patched at build time. | `scripts/WmusicCodecFix.java` |
-| **Windows install** | Flash an install set from Windows: checks every file, shows the plan, `-KeepData` to update without a wipe. A fix for the bootloader's USB driver. | `scripts/flash-install.ps1`, `scripts/fastboot-driver.ps1` |
-
-What these look like on the unit: [`docs/screenshots.md`](docs/screenshots.md).
+| **Windows install** | Flash an install set from Windows: checks every file, shows the plan, `-KeepData` to update without a wipe. Also a script that fixes the bootloader's USB driver when the Walkman shows the SONY logo but `fastboot devices` is empty. | `scripts/flash-install.ps1`, `scripts/fastboot-driver.ps1` |
 
 From upstream, unchanged in purpose:
 
